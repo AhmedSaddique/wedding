@@ -258,12 +258,45 @@ function Countdown({ to }: { to: Date }) {
   );
 }
 
+/**
+ * The walking couple, seen from behind. One drawing cut into four pieces (his two legs,
+ * his body, and her) that move on their own, so every step is the same clean shape.
+ */
+function Walkers() {
+  return (
+    <div className="walkers" aria-hidden="true">
+      <i className="walkers-shadow" />
+      <div className="walkers-sway">
+        <div className="walkers-part walkers-leg-l" />
+        <div className="walkers-part walkers-leg-r" />
+        <div className="walkers-part walkers-groom" />
+        <div className="walkers-part walkers-bride" />
+      </div>
+    </div>
+  );
+}
+
+/** A Google Calendar link for an all-day event on that date. */
+function calendarLink(event: WeddingEvent) {
+  const start = parseDate(event.date);
+  const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1);
+  const stamp = (d: Date) =>
+    `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: `${event.title} – ${wedding.groom} & ${wedding.bride}`,
+    dates: `${stamp(start)}/${stamp(end)}`,
+    details: event.note,
+  });
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
 /** One event as a full-screen illustrated scene with its details on a glass panel. */
-function EventScene({ event, z }: { event: WeddingEvent; z: number }) {
+function EventScene({ event, z, on }: { event: WeddingEvent; z: number; on: boolean }) {
   const date = parseDate(event.date);
   return (
     <section
-      className={`plate theme-${event.key}`}
+      className={`plate theme-${event.key} ${on ? "is-on" : ""}`}
       data-z={z}
       data-kind="plate"
       style={{ transform: `translate(-50%, -50%) translateZ(${z}px)` }}
@@ -277,26 +310,25 @@ function EventScene({ event, z }: { event: WeddingEvent; z: number }) {
           {event.urdu}
         </p>
         <h2 className="card-title">{event.title}</h2>
-        <p className="plate-note">{event.note}</p>
+        <Divider />
       </header>
-      <footer className="glass plate-info">
-        <div className="plate-date">
-          <span className="plate-weekday">{date.toLocaleDateString("en-GB", { weekday: "long" })}</span>
+      <footer className="plate-info">
+        <p className="plate-note">{event.note}</p>
+        <div className="plate-when">
+          <span>{date.toLocaleDateString("en-GB", { weekday: "long" })}</span>
           <strong>{date.getDate()}</strong>
-          <span className="plate-month">
+          <span>
             {date.toLocaleDateString("en-GB", { month: "long" })} {date.getFullYear()}
           </span>
         </div>
-        <dl className="plate-details">
-          <div>
-            <dt>Time</dt>
-            <dd>{event.time}</dd>
-          </div>
-          <div>
-            <dt>Venue</dt>
-            <dd>{event.venue}</dd>
-          </div>
-        </dl>
+        <p className="plate-where">
+          <span>{event.time}</span>
+          <i aria-hidden="true" />
+          <span>{event.venue}</span>
+        </p>
+        <a className="plate-save" href={calendarLink(event)} target="_blank" rel="noopener noreferrer">
+          Save the date
+        </a>
       </footer>
     </section>
   );
@@ -342,6 +374,8 @@ export default function Invitation() {
     }));
     const backdrops = Array.from(stage.querySelectorAll<HTMLElement>(".backdrop"));
     const hint = stage.querySelector<HTMLElement>(".scroll-hint");
+    const bar = stage.querySelector<HTMLElement>(".journey-fill");
+    const walkers = stage.querySelector<HTMLElement>(".walkers");
 
     const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
     const ramp = (v: number, from: number, to: number) => clamp01((v - from) / (to - from));
@@ -387,7 +421,7 @@ export default function Invitation() {
           layer.kind === "scene"
             ? 1 - ramp(rel, 380, 760) // stays solid while you zoom into its doorway
             : // a far picture that grows as you walk toward it, then you pass through it
-              ramp(rel, -GAP * 0.92, -GAP * 0.45) * (1 - ramp(rel, 380, 760));
+              ramp(rel, -GAP * 0.55, -GAP * 0.15) * (1 - ramp(rel, 380, 760));
         const visible = opacity > 0.01;
         layer.el.style.opacity = opacity.toFixed(3);
         layer.el.style.visibility = visible ? "visible" : "hidden";
@@ -397,6 +431,13 @@ export default function Invitation() {
       backdrops.forEach((el, i) => {
         el.style.opacity = clamp01(1 - Math.abs(p - i)).toFixed(3);
       });
+      if (bar) bar.style.transform = `scaleX(${(p / (stops.length - 1)).toFixed(4)})`;
+      // The couple shows on the opening and while you travel; they step aside once a scene is reached.
+      if (walkers) {
+        const away = Math.abs(p - Math.round(p));
+        const show = Math.max(1 - ramp(p, 0.25, 0.45), ramp(away, 0.08, 0.22));
+        walkers.style.opacity = show.toFixed(3);
+      }
       if (hint) hint.style.opacity = (1 - ramp(p, 0.02, 0.25)).toFixed(3);
 
       const nearest = Math.round(p);
@@ -452,11 +493,6 @@ export default function Invitation() {
             </div>
             <SceneFx />
             <Petals count={26} seed={3} />
-            {/* The couple: four drawn frames played in a loop, so they really step. */}
-            <div className="walkers" aria-hidden="true">
-              <i className="walkers-shadow" />
-              <div className="walkers-sprite" />
-            </div>
             <div className="scene-text">
               <p className="card-urdu bismillah" lang="ar" dir="rtl">
                 بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
@@ -467,6 +503,7 @@ export default function Invitation() {
                 <span>&amp;</span>
                 {wedding.bride}
               </h1>
+              <Divider />
               <p className="card-range">
                 {firstDate.getDate()} – {parseDate(events[events.length - 1].date).getDate()}{" "}
                 {firstDate.toLocaleDateString("en-GB", { month: "long" })} {firstDate.getFullYear()}
@@ -475,16 +512,16 @@ export default function Invitation() {
           </section>
 
           {events.map((event, i) => (
-            <EventScene key={event.key} event={event} z={-(i + 1) * GAP} />
+            <EventScene key={event.key} event={event} z={-(i + 1) * GAP} on={active === i + 1} />
           ))}
 
           {/* Closing card */}
-          <section className="plate plate-final theme-final" data-z={lastZ} data-kind="plate" style={centred(lastZ)}>
+          <section className={`plate plate-final theme-final ${active === stops.length - 1 ? "is-on" : ""}`} data-z={lastZ} data-kind="plate" style={centred(lastZ)}>
             <div className="plate-art">
               <Image src="/scenes/stage.webp" alt="" fill sizes="(max-aspect-ratio: 2/3) 110vw, 80vh" />
             </div>
             <Petals count={14} seed={9} />
-            <div className="glass plate-closing">
+            <div className="plate-closing">
             <p className="card-kicker">The celebrations begin in</p>
             <Countdown to={firstDate} />
             <Divider />
@@ -532,6 +569,9 @@ export default function Invitation() {
           </section>
         </div>
 
+        {/* The couple stays with you: they walk whenever you move between scenes. */}
+        <Walkers />
+
         <div className="scroll-hint" aria-hidden="true">
           <span>Scroll to enter</span>
           <i />
@@ -539,16 +579,18 @@ export default function Invitation() {
 
         <MusicToggle />
 
-        <nav className="stops" aria-label="Invitation sections">
+        <nav className="journey" aria-label="Invitation sections">
+          <i className="journey-fill" aria-hidden="true" />
           {stops.map((key, i) => (
             <button
               key={key}
               type="button"
-              className={i === active ? "is-active" : ""}
-              aria-label={key === "cover" ? "Cover" : key === "final" ? "Closing" : events[i - 1].title}
+              className={i === active ? "is-active" : i < active ? "is-done" : ""}
               aria-current={i === active ? "true" : undefined}
               onClick={() => goTo(i)}
-            />
+            >
+              <span>{key === "cover" ? "Welcome" : key === "final" ? "Together" : events[i - 1].title}</span>
+            </button>
           ))}
         </nav>
       </div>

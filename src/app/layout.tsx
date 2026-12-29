@@ -1,11 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Great_Vibes, Noto_Nastaliq_Urdu } from "next/font/google";
+import { Cinzel, Cormorant_Garamond, Great_Vibes, Noto_Nastaliq_Urdu } from "next/font/google";
 import "./globals.css";
 
 const serif = Cormorant_Garamond({
   variable: "--font-serif",
   subsets: ["latin"],
   weight: ["400", "500", "600"],
+});
+
+const caps = Cinzel({
+  variable: "--font-caps",
+  subsets: ["latin"],
+  weight: ["400", "500"],
 });
 
 const script = Great_Vibes({
@@ -31,7 +37,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${serif.variable} ${script.variable} ${urdu.variable} h-full antialiased`}>
+    <html lang="en" className={`${serif.variable} ${caps.variable} ${script.variable} ${urdu.variable} h-full antialiased`}>
       <body className="min-h-full">{children}</body>
     </html>
   );
