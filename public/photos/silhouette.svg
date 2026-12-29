@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+  <defs>
+    <radialGradient id="halo" cx="50%" cy="42%" r="46%">
+      <stop offset="0" stop-color="#6b4f2a"/>
+      <stop offset="0.55" stop-color="#2c2012"/>
+      <stop offset="1" stop-color="#000000"/>
+    </radialGradient>
+    <linearGradient id="groom" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff6e2"/>
+      <stop offset="1" stop-color="#d8b98a"/>
+    </linearGradient>
+    <linearGradient id="bride" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe3cf"/>
+      <stop offset="0.5" stop-color="#f0b79a"/>
+      <stop offset="1" stop-color="#c98a5e"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="1000" fill="#000"/>
+  <circle cx="400" cy="420" r="370" fill="url(#halo)"/>
+
+  <!-- Heart above them -->
+  <path fill="#ff9d8a" d="M404 150 C 392 128 362 132 364 158 C 366 178 390 190 404 204 C 418 190 442 178 444 158 C 446 132 416 128 404 150 Z"/>
+
+  <!-- Bride: facing left, veil flowing down her back, wide lehenga -->
+  <path fill="url(#bride)" d="
+    M 482 205
+    C 462 204 440 214 432 236
+    L 426 262 L 412 280 L 424 288
+    L 420 296 L 426 302 L 422 310
+    C 424 322 436 330 450 330
+    L 452 352
+    C 440 360 428 372 426 400
+    C 420 440 418 480 426 516
+    L 440 530 L 452 512
+    C 450 540 448 560 446 580
+    C 420 700 380 860 356 940
+    L 704 940
+    C 684 840 644 700 600 590
+    C 606 500 600 400 580 330
+    C 566 250 530 206 482 205 Z"/>
+
+  <!-- Groom: facing right, long kurta, reaching for her hands -->
+  <path fill="url(#groom)" d="
+    M 320 188
+    C 282 186 262 220 266 256
+    C 268 282 280 298 292 308
+    L 290 332
+    C 250 340 216 358 208 404
+    C 200 500 198 620 204 740
+    L 234 740 L 238 940 L 304 940 L 300 925 L 286 920 L 290 740
+    L 312 740 L 316 940 L 382 940 L 378 925 L 364 920 L 368 740
+    L 396 740
+    C 400 680 400 620 396 566
+    L 430 542 L 438 520 L 410 500
+    C 402 440 398 380 372 346
+    L 340 334 L 342 312
+    C 356 312 372 306 378 292
+    L 384 280 L 380 272 L 386 266
+    L 396 258 L 384 240
+    C 384 222 380 206 366 196
+    C 352 186 336 186 320 188 Z"/>
+</svg>

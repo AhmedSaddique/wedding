@@ -1,0 +1,165 @@
+@import "tailwindcss";
+
+:root {
+  --background: #050403;
+  --foreground: #f4e6d2;
+  --gold: #d9b57a;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-serif), Georgia, serif;
+}
+
+/* ---------- Particle intro ---------- */
+
+.intro {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 45%, #14100b 0%, #050403 70%);
+  overflow: hidden;
+  touch-action: none;
+}
+
+.intro-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.intro-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.intro-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(5, 4, 3, 0.92) 0%, rgba(5, 4, 3, 0.55) 18%, transparent 40%);
+}
+
+.intro-ui {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(5vh, 28px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0 20px;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+  transition:
+    opacity 1.4s ease,
+    transform 1.4s ease;
+}
+
+.intro-ui.is-visible {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.intro-tagline {
+  font-size: 0.78rem;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: rgba(244, 230, 210, 0.7);
+}
+
+.intro-names {
+  font-family: var(--font-script), cursive;
+  font-size: clamp(2.4rem, 7vw, 4.2rem);
+  line-height: 1.15;
+  color: var(--foreground);
+  text-shadow: 0 0 28px rgba(217, 181, 122, 0.35);
+}
+
+.intro-names span {
+  color: var(--gold);
+}
+
+.intro-button {
+  margin-top: 12px;
+  padding: 12px 34px;
+  border: 1px solid rgba(217, 181, 122, 0.7);
+  border-radius: 999px;
+  background: rgba(217, 181, 122, 0.08);
+  color: var(--foreground);
+  font-family: inherit;
+  font-size: 0.85rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition:
+    background 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.intro-button:hover,
+.intro-button:focus-visible {
+  background: rgba(217, 181, 122, 0.22);
+  box-shadow: 0 0 30px rgba(217, 181, 122, 0.35);
+  outline: none;
+}
+
+/* Circular countdown to the next photo */
+
+.intro-timer {
+  position: absolute;
+  top: max(3vh, 18px);
+  left: 50%;
+  width: 58px;
+  height: 58px;
+  margin-left: -29px;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+
+.intro-timer svg {
+  position: absolute;
+  inset: 0;
+  rotate: -90deg; /* start emptying from the top */
+  fill: none;
+  overflow: visible;
+}
+
+.intro-timer-track {
+  stroke: rgba(244, 230, 210, 0.16);
+  stroke-width: 2;
+}
+
+.intro-timer-ring {
+  stroke: var(--gold);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 5px rgba(217, 181, 122, 0.8));
+}
+
+.intro-timer span {
+  font-size: 1.35rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 12px rgba(217, 181, 122, 0.6);
+}

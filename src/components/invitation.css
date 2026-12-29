@@ -1,0 +1,1490 @@
+/* ---------- Scroll-through 3D invitation ---------- */
+
+html.invite-scroll {
+  scroll-snap-type: y mandatory;
+  overscroll-behavior-y: none;
+  scrollbar-width: none;
+}
+
+html.invite-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.track-stop {
+  height: 100vh;
+  height: 100svh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  perspective: 1000px;
+  perspective-origin: 50% 50%;
+  background: #050403;
+  animation: stage-in 1.4s ease both;
+}
+
+@keyframes stage-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.world {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* ---------- Colours per card ---------- */
+
+.theme-cover {
+  /* black and champagne gold */
+  --accent: #e2b866;
+  --soft: #fbefd8;
+  --second: #c98a2b;
+  --bg-1: #241707;
+  --bg-2: #050302;
+  --panel-1: rgba(38, 25, 9, 0.94);
+  --panel-2: rgba(9, 6, 3, 0.96);
+}
+
+.theme-mehndi {
+  /* deep magenta and marigold */
+  --accent: #ffb52e;
+  --soft: #fff0d6;
+  --second: #e6337f;
+  --bg-1: #5c0b45;
+  --bg-2: #14020f;
+  --panel-1: rgba(104, 14, 74, 0.94);
+  --panel-2: rgba(36, 4, 30, 0.96);
+}
+
+.theme-barat {
+  /* ruby red and gold */
+  --accent: #f3c768;
+  --soft: #fdebc8;
+  --second: #e0203f;
+  --bg-1: #6a0716;
+  --bg-2: #150104;
+  --panel-1: rgba(118, 10, 28, 0.94);
+  --panel-2: rgba(38, 3, 9, 0.96);
+}
+
+.theme-walima {
+  /* royal sapphire and champagne */
+  --accent: #f1dcaa;
+  --soft: #f6f2ff;
+  --second: #3f6dff;
+  --bg-1: #0d2470;
+  --bg-2: #030718;
+  --panel-1: rgba(18, 44, 130, 0.94);
+  --panel-2: rgba(5, 10, 40, 0.96);
+}
+
+.theme-final {
+  /* amethyst and rose gold */
+  --accent: #f0bd95;
+  --soft: #fbeefa;
+  --second: #a855f7;
+  --bg-1: #3b1466;
+  --bg-2: #0a0314;
+  --panel-1: rgba(70, 24, 120, 0.94);
+  --panel-2: rgba(16, 5, 32, 0.96);
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--second) 38%, transparent) 0%, transparent 58%),
+    radial-gradient(ellipse at 50% 105%, color-mix(in srgb, var(--accent) 16%, transparent) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, var(--bg-1) 0%, var(--bg-2) 80%);
+}
+
+.backdrop:first-child {
+  opacity: 1;
+}
+
+/* ---------- Floating lights ---------- */
+
+.sparkle {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff4d6 0%, rgba(255, 214, 140, 0.55) 40%, transparent 70%);
+  animation: twinkle 3.6s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+/* ---------- Gates you fly through ---------- */
+
+.gate {
+  --hole-w: min(150vw, 780px);
+  --hole-h: 140vh;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 230vw;
+  height: 230vh;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.gate-wall {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--accent) 34%, transparent) 0 1.5px, transparent 1.5px 32px),
+    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--accent) 34%, transparent) 0 1.5px, transparent 1.5px 32px),
+    radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--second) 70%, var(--bg-1)) 0%, var(--bg-1) 38%, var(--bg-2) 70%);
+  -webkit-mask:
+    linear-gradient(#000 0 0),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 160' preserveAspectRatio='none'%3E%3Cpath d='M0,160 L0,62 C0,30 32,24 50,0 C68,24 100,30 100,62 L100,160 Z'/%3E%3C/svg%3E")
+      center / var(--hole-w) var(--hole-h) no-repeat;
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 160' preserveAspectRatio='none'%3E%3Cpath d='M0,160 L0,62 C0,30 32,24 50,0 C68,24 100,30 100,62 L100,160 Z'/%3E%3C/svg%3E")
+      center / var(--hole-w) var(--hole-h) no-repeat;
+  mask-composite: exclude;
+}
+
+.gate-arch {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--hole-w);
+  height: var(--hole-h);
+  transform: translate(-50%, -50%);
+  overflow: visible;
+  fill: none;
+}
+
+.gate-arch-outer {
+  transform: translate(-50%, -50%) scale(1.07, 1.05);
+}
+
+.gate-arch path {
+  vector-effect: non-scaling-stroke;
+}
+
+.gate-arch-glow {
+  stroke: var(--accent);
+  stroke-width: 14px;
+  opacity: 0.22;
+  filter: blur(6px);
+}
+
+.gate-arch-line {
+  stroke: var(--accent);
+  stroke-width: 4px;
+}
+
+.gate-arch-thin {
+  stroke: var(--accent);
+  stroke-width: 1.5px;
+  stroke-dasharray: 2 10;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+
+/* ---------- Cards ---------- */
+
+.card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(80vw, 400px);
+  max-height: 84vh;
+  max-height: 84svh;
+  padding: clamp(22px, 3.4vh, 34px) 24px clamp(22px, 3.6vh, 34px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(3px, 0.9vh, 9px);
+  text-align: center;
+  color: var(--soft);
+  font-family: var(--font-serif), Georgia, serif;
+  background:
+    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--second) 60%, transparent) 0%, transparent 60%) padding-box,
+    radial-gradient(ellipse at 50% 112%, color-mix(in srgb, var(--accent) 22%, transparent) 0%, transparent 55%) padding-box,
+    linear-gradient(172deg, var(--panel-1), var(--panel-2)) padding-box,
+    linear-gradient(155deg, #fff4cf 0%, var(--accent) 22%, #7c5417 48%, var(--accent) 74%, #fff4cf 100%) border-box;
+  border: 2px solid transparent;
+  border-radius: 200px 200px 20px 20px;
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.6),
+    0 0 90px color-mix(in srgb, var(--second) 45%, transparent),
+    0 0 40px color-mix(in srgb, var(--accent) 22%, transparent),
+    inset 0 0 50px color-mix(in srgb, var(--accent) 10%, transparent);
+  transform-style: preserve-3d;
+  opacity: 0;
+  visibility: hidden;
+  will-change: opacity;
+}
+
+
+/* Inner gold line */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 191px 191px 13px 13px;
+  pointer-events: none;
+}
+
+.mandala {
+  position: absolute;
+  top: -4%;
+  left: 50%;
+  width: 118%;
+  margin-left: -59%;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 0.7;
+  opacity: 0.26;
+  pointer-events: none;
+  animation: spin 90s linear infinite;
+  transform: translateZ(-40px);
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.card > :not(.mandala) {
+  position: relative;
+}
+
+.card-urdu {
+  font-family: var(--font-urdu), serif;
+  font-size: clamp(1.25rem, 3.2vh, 1.7rem);
+  line-height: 2;
+  color: var(--accent);
+}
+
+.bismillah {
+  font-size: clamp(1rem, 2.6vh, 1.3rem);
+}
+
+.card-kicker {
+  font-size: 0.72rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--soft) 75%, transparent);
+}
+
+.card-title,
+.card-names {
+  font-family: var(--font-script), cursive;
+  font-weight: 400;
+  line-height: 1.05;
+  color: var(--soft);
+  text-shadow: 0 0 26px color-mix(in srgb, var(--accent) 55%, transparent);
+  transform: translateZ(46px);
+}
+
+.card-title,
+.card-names,
+.card-day,
+.countdown strong,
+.card-sign strong {
+  color: var(--accent);
+  background: linear-gradient(100deg, #b47d22 0%, #ffe9a6 18%, #dba63f 36%, #fff8dc 50%, #c48a26 66%, #ffe9a6 84%, #b47d22 100%) 0 0 / 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 2px 10px color-mix(in srgb, var(--accent) 45%, transparent));
+  animation: foil 7s linear infinite;
+}
+
+@keyframes foil {
+  to {
+    background-position: -220% 0;
+  }
+}
+
+/* Slow light sweep across the card */
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(112deg, transparent 42%, rgba(255, 255, 255, 0.13) 50%, transparent 58%) 130% 0 / 260% 100% no-repeat;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: sheen 6.5s ease-in-out infinite;
+}
+
+@keyframes sheen {
+  0%,
+  55% {
+    background-position: 130% 0;
+  }
+  100% {
+    background-position: -60% 0;
+  }
+}
+
+.card-title {
+  font-size: clamp(3.2rem, 9vh, 4.6rem);
+}
+
+.card-names {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: clamp(2.8rem, 8vh, 4rem);
+}
+
+.card-names span {
+  font-size: 0.6em;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.card-note,
+.card-lead {
+  font-size: clamp(0.98rem, 2.3vh, 1.12rem);
+  font-style: italic;
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--soft) 82%, transparent);
+}
+
+.card-range {
+  margin-top: 4px;
+  font-size: 0.86rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 74%;
+  color: var(--accent);
+}
+
+.divider span {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, transparent, currentColor);
+}
+
+.divider span:last-child {
+  background: linear-gradient(to left, transparent, currentColor);
+}
+
+.divider svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+}
+
+.card-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateZ(28px);
+}
+
+.card-weekday,
+.card-month {
+  font-size: 0.82rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--soft) 85%, transparent);
+}
+
+.card-day {
+  font-size: clamp(3.6rem, 11vh, 5.4rem);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--accent);
+  text-shadow: 0 0 30px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.card-details {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.card-details dt {
+  font-size: 0.66rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.card-details dd {
+  font-size: 1.05rem;
+}
+
+/* Closing card */
+
+.countdown {
+  display: flex;
+  gap: 10px;
+  transform: translateZ(40px);
+}
+
+.countdown div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 58px;
+  padding: 8px 4px 6px;
+  border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.countdown strong {
+  font-size: 1.7rem;
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown span {
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--soft) 75%, transparent);
+}
+
+.card-summary {
+  width: 82%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 1.05rem;
+}
+
+.card-summary li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px dotted color-mix(in srgb, var(--accent) 40%, transparent);
+  padding-bottom: 3px;
+}
+
+.card-summary li span:last-child {
+  color: var(--accent);
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.card-actions a {
+  padding: 9px 18px;
+  border: 1px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--soft);
+  font-size: 0.74rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.card-actions a:hover,
+.card-actions a:focus-visible {
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+  outline: none;
+}
+
+.card-sign {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.9rem;
+  font-style: italic;
+  color: color-mix(in srgb, var(--soft) 75%, transparent);
+}
+
+.card-sign strong {
+  font-family: var(--font-script), cursive;
+  font-size: 1.9rem;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--soft);
+}
+
+/* ---------- Scroll hint and section dots ---------- */
+
+.scroll-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(2.2vh, 12px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 0.68rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: rgba(244, 230, 210, 0.75);
+  pointer-events: none;
+}
+
+.scroll-hint i {
+  width: 10px;
+  height: 10px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  rotate: 45deg;
+  animation: nudge 1.6s ease-in-out infinite;
+}
+
+@keyframes nudge {
+  0%,
+  100% {
+    translate: 0 -3px;
+    opacity: 0.4;
+  }
+  50% {
+    translate: 0 3px;
+    opacity: 1;
+  }
+}
+
+.stops {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  translate: 0 -50%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stops button {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.stops button::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(244, 230, 210, 0.35);
+  transition:
+    scale 0.3s ease,
+    background 0.3s ease;
+}
+
+.stops button.is-active::before {
+  scale: 1.7;
+  background: #d9b57a;
+}
+
+.stops button:focus-visible {
+  outline: 1px solid #d9b57a;
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mandala,
+  .sparkle,
+  .scroll-hint i,
+  .card::after,
+  .card-title,
+  .card-names,
+  .card-day,
+  .countdown strong,
+  .card-sign strong {
+    animation: none;
+  }
+}
+
+/* ---------- Opening scene: the couple walking to the stage ---------- */
+
+.scene {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(108vw, 78vh);
+  height: 106vh;
+  overflow: hidden;
+  color: var(--soft);
+  font-family: var(--font-serif), Georgia, serif;
+  will-change: opacity;
+}
+
+/* On wide screens the tall picture sits in the middle with soft sides. */
+@media (min-aspect-ratio: 3/4) {
+  .scene {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%);
+  }
+}
+
+.scene-zoom,
+.scene-walk {
+  position: absolute;
+  inset: 0;
+}
+
+/* Slow push toward the stage... */
+.scene-zoom {
+  transform-origin: 50% 47%;
+  animation: scene-push 16s ease-in-out infinite alternate;
+}
+
+/* ...with the gentle up-and-down of walking steps. */
+.scene-walk {
+  animation: scene-steps 1.15s ease-in-out infinite alternate;
+}
+
+.scene-walk img {
+  object-fit: cover;
+  object-position: 50% 60%;
+}
+
+@keyframes scene-push {
+  from {
+    scale: 1.04;
+  }
+  to {
+    scale: 1.2;
+  }
+}
+
+@keyframes scene-steps {
+  from {
+    translate: -0.25% 0.55%;
+    rotate: -0.18deg;
+  }
+  to {
+    translate: 0.25% -0.55%;
+    rotate: 0.18deg;
+  }
+}
+
+.scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgba(8, 3, 10, 0.86) 0%, rgba(8, 3, 10, 0.55) 24%, transparent 44%),
+    linear-gradient(to top, rgba(8, 3, 10, 0.75) 0%, transparent 16%);
+  pointer-events: none;
+}
+
+.scene-text {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: max(6.5vh, 34px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(4px, 1vh, 10px);
+  padding: 0 22px;
+  text-align: center;
+}
+
+.scene-text .card-names {
+  flex-direction: row;
+  gap: 0.3em;
+  align-items: baseline;
+  font-size: clamp(2.5rem, 6.6vh, 3.6rem);
+  transform: none;
+}
+
+/* ---------- Falling petals ---------- */
+
+.petals {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.petals span {
+  position: absolute;
+  top: -6%;
+  border-radius: 80% 0 80% 0;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--second) 70%, #fff) 0%, var(--second) 100%);
+  opacity: 0.85;
+  animation: petal-fall linear infinite;
+}
+
+@keyframes petal-fall {
+  from {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  to {
+    translate: var(--drift, 30px) 115vh;
+    rotate: 540deg;
+  }
+}
+
+.theme-cover .petals span {
+  background: linear-gradient(135deg, #ff9db0 0%, #c81e45 100%);
+}
+
+/* ---------- Cartoon couple on each card ---------- */
+
+.card-art {
+  width: min(80%, 33vh);
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  margin-bottom: -4%;
+  animation: art-float 4.2s ease-in-out infinite alternate;
+  transform: translateZ(60px);
+}
+
+.card-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Fade the picture's own background into the card. */
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%);
+  animation: art-sway 5.5s ease-in-out infinite alternate;
+  transform-origin: 50% 100%;
+}
+
+.card-art .petals {
+  inset: -6% -22%;
+  overflow: visible;
+}
+
+.card-art .petals span {
+  animation-name: petal-fall-short;
+}
+
+@keyframes petal-fall-short {
+  from {
+    translate: 0 0;
+    rotate: 0deg;
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  to {
+    translate: var(--drift, 30px) 34vh;
+    rotate: 420deg;
+    opacity: 0;
+  }
+}
+
+@keyframes art-float {
+  from {
+    translate: 0 5px;
+  }
+  to {
+    translate: 0 -7px;
+  }
+}
+
+@keyframes art-sway {
+  from {
+    rotate: -1.6deg;
+    scale: 1;
+  }
+  to {
+    rotate: 1.6deg;
+    scale: 1.035;
+  }
+}
+
+.card-details {
+  flex-direction: row;
+  justify-content: center;
+  gap: 22px;
+}
+
+.card-details dd {
+  font-size: 0.98rem;
+  line-height: 1.25;
+}
+
+.card-urdu {
+  line-height: 1.7;
+}
+
+.card-title {
+  font-size: clamp(2.6rem, 7vh, 3.8rem);
+}
+
+.card-day {
+  font-size: clamp(3rem, 8.5vh, 4.4rem);
+}
+
+/* ---------- Music button ---------- */
+
+.music {
+  position: absolute;
+  right: 14px;
+  bottom: max(2.2vh, 14px);
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 1px solid rgba(226, 184, 102, 0.7);
+  border-radius: 50%;
+  background: rgba(10, 6, 12, 0.55);
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+
+.music i {
+  width: 3px;
+  height: 6px;
+  border-radius: 2px;
+  background: #e2b866;
+}
+
+.music.is-playing i {
+  animation: eq 0.9s ease-in-out infinite alternate;
+}
+
+.music.is-playing i:nth-child(2) {
+  animation-delay: -0.3s;
+}
+
+.music.is-playing i:nth-child(3) {
+  animation-delay: -0.6s;
+}
+
+.music.is-playing i:nth-child(4) {
+  animation-delay: -0.15s;
+}
+
+@keyframes eq {
+  from {
+    height: 5px;
+  }
+  to {
+    height: 18px;
+  }
+}
+
+.music:focus-visible {
+  outline: 2px solid #e2b866;
+  outline-offset: 2px;
+}
+
+
+/* ==========================================================
+   Card redesign: clean cream cards on the dark backdrop.
+   (Overrides the earlier dark arch cards above.)
+   ========================================================== */
+
+.theme-cover {
+  --ink: #8a5a14;
+}
+.theme-mehndi {
+  --ink: #c2410c;
+}
+.theme-barat {
+  --ink: #9b1c2c;
+}
+.theme-walima {
+  --ink: #1f3a8a;
+}
+.theme-final {
+  --ink: #6b21a8;
+}
+
+.card {
+  --text: #5a4334;
+  width: min(84vw, 390px);
+  padding: clamp(14px, 2.4vh, 24px) 22px clamp(20px, 3.2vh, 30px);
+  color: var(--text);
+  background: linear-gradient(180deg, #fdf6ea 0%, #fbf3e6 55%, #f6e9d6 100%);
+  border: 0;
+  border-radius: 26px;
+  box-shadow:
+    0 0 0 1px rgba(201, 149, 47, 0.55),
+    0 30px 70px rgba(0, 0, 0, 0.55),
+    0 0 80px color-mix(in srgb, var(--second) 35%, transparent);
+}
+
+/* One fine gold line inside the edge */
+.card::before {
+  inset: 8px;
+  border: 1px solid rgba(201, 149, 47, 0.45);
+  border-radius: 19px;
+}
+
+.card::after,
+.card .mandala {
+  display: none;
+}
+
+/* Script headings: deeper gold so they read on cream */
+.card .card-title,
+.card .card-sign strong {
+  background-image: linear-gradient(100deg, #8a5a14 0%, #c9952f 22%, #e7bf5f 48%, #b07a1e 72%, #8a5a14 100%);
+  filter: none;
+}
+
+/* Big date number and countdown in the event's own colour */
+.card .card-day,
+.card .countdown strong {
+  background: none;
+  -webkit-text-fill-color: var(--ink);
+  color: var(--ink);
+  filter: none;
+  animation: none;
+}
+
+.card .card-urdu {
+  color: var(--ink);
+}
+
+.card .card-note,
+.card .card-lead {
+  color: #7a6250;
+}
+
+.card .card-kicker,
+.card .card-weekday,
+.card .card-month {
+  color: #8b7360;
+}
+
+.card .divider {
+  color: #c9952f;
+}
+
+.card .card-details dt {
+  color: var(--ink);
+}
+
+.card .card-details dd {
+  color: var(--text);
+}
+
+.card .countdown div {
+  border-color: rgba(201, 149, 47, 0.6);
+  background: rgba(201, 149, 47, 0.08);
+}
+
+.card .countdown span {
+  color: #8b7360;
+}
+
+.card .card-summary li {
+  border-bottom-color: rgba(201, 149, 47, 0.5);
+}
+
+.card .card-summary li span:last-child {
+  color: var(--ink);
+}
+
+.card .card-sign {
+  color: #8b7360;
+}
+
+.card .card-actions a {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff8ec;
+}
+
+/* Cartoon couple: large, sitting straight on the cream */
+.card-art {
+  width: min(92%, 38vh);
+  margin-bottom: -5%;
+  transform: none;
+}
+
+.card-art img {
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 80%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 80%, transparent 100%);
+}
+
+.card .petals span {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--ink) 45%, #fff) 0%, var(--ink) 100%);
+  opacity: 0.7;
+}
+
+/* Gates: plain dark wall with one fine gold arch, no lattice */
+.gate-wall {
+  background: radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--second) 45%, var(--bg-1)) 0%, var(--bg-1) 40%, var(--bg-2) 72%);
+}
+
+.gate-arch-outer,
+.gate-arch-glow {
+  display: none;
+}
+
+.gate-arch-line {
+  stroke-width: 2px;
+}
+
+/* ==========================================================
+   Opening scene: fireworks, twinkling lights, glow, near petals
+   ========================================================== */
+
+.scene-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* The stage doorway breathes with warm light */
+.scene-glow {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  width: 90%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(circle, rgba(255, 214, 140, 0.55) 0%, rgba(255, 190, 110, 0.2) 32%, transparent 62%);
+  mix-blend-mode: screen;
+  animation: scene-glow 3.6s ease-in-out infinite alternate;
+}
+
+@keyframes scene-glow {
+  from {
+    opacity: 0.35;
+    scale: 0.92;
+  }
+  to {
+    opacity: 0.95;
+    scale: 1.08;
+  }
+}
+
+/* Fairy lights and lanterns flicker */
+.scene-light {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff1c9;
+  box-shadow:
+    0 0 6px 2px rgba(255, 214, 130, 0.9),
+    0 0 16px 6px rgba(255, 180, 80, 0.45);
+  mix-blend-mode: screen;
+  animation: scene-twinkle ease-in-out infinite alternate;
+}
+
+@keyframes scene-twinkle {
+  from {
+    opacity: 0.05;
+    scale: 0.6;
+  }
+  to {
+    opacity: 1;
+    scale: 1.25;
+  }
+}
+
+/* Fireworks: 14 sparks fly out from one point, then fade and fall */
+.firework {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.firework i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2px;
+  height: var(--r);
+  transform-origin: 50% 0;
+}
+
+.firework i::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow:
+    0 0 8px 2px currentColor,
+    0 0 18px 4px color-mix(in srgb, currentColor 50%, transparent);
+  opacity: 0;
+  animation: firework-spark var(--dur) ease-out var(--delay) infinite;
+}
+
+@keyframes firework-spark {
+  0% {
+    translate: 0 0;
+    scale: 0.4;
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  34% {
+    translate: 0 var(--r);
+    scale: 1;
+    opacity: 1;
+  }
+  52% {
+    translate: 0 calc(var(--r) * 1.12);
+    scale: 0.7;
+    opacity: 0;
+  }
+  100% {
+    translate: 0 calc(var(--r) * 1.12);
+    opacity: 0;
+  }
+}
+
+/* Big soft petals close to the camera, for depth */
+.near-petal {
+  position: absolute;
+  top: -8%;
+  border-radius: 80% 0 80% 0;
+  background: linear-gradient(135deg, #ffb3c1 0%, #c81e45 100%);
+  filter: blur(2.5px);
+  opacity: 0.8;
+  animation: petal-fall linear infinite;
+}
+
+/* Stronger push toward the stage, and a livelier step */
+.scene-zoom {
+  animation: scene-push 11s ease-in-out infinite alternate;
+}
+
+@keyframes scene-push {
+  from {
+    scale: 1.03;
+  }
+  to {
+    scale: 1.3;
+  }
+}
+
+
+/* ==========================================================
+   Version 3: full-screen illustrated scenes instead of cards,
+   and a couple that really steps (4-frame sprite).
+   ========================================================== */
+
+/* Each stop's backdrop is a blurred copy of its own picture, so wide screens are never empty. */
+.backdrop {
+  background-size: cover;
+  background-position: center;
+  filter: blur(34px) brightness(0.5) saturate(1.15);
+  scale: 1.15;
+}
+.backdrop.theme-cover,
+.backdrop.theme-final {
+  background-image: url("/scenes/stage.webp");
+}
+.backdrop.theme-mehndi {
+  background-image: url("/scenes/mehndi.webp");
+}
+.backdrop.theme-barat {
+  background-image: url("/scenes/barat.webp");
+}
+.backdrop.theme-walima {
+  background-image: url("/scenes/walima.webp");
+}
+
+/* ---------- Opening: stage + walking couple ---------- */
+
+.scene-zoom {
+  transform-origin: 50% 45%;
+  animation: scene-drift 18s ease-in-out infinite alternate;
+}
+
+.scene-zoom img {
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+
+@keyframes scene-drift {
+  from {
+    scale: 1.02;
+  }
+  to {
+    scale: 1.1;
+  }
+}
+
+.scene::after {
+  background:
+    linear-gradient(to bottom, rgba(40, 12, 30, 0.78) 0%, rgba(40, 12, 30, 0.45) 20%, transparent 38%),
+    linear-gradient(to top, rgba(40, 12, 30, 0.55) 0%, transparent 14%);
+}
+
+.scene-text {
+  z-index: 3;
+}
+
+.walkers {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 8%;
+  height: 35%;
+  aspect-ratio: 371 / 560;
+  translate: -50% 0;
+  animation: walkers-bob 0.55s ease-in-out infinite alternate;
+  filter: drop-shadow(0 6px 14px rgba(60, 10, 20, 0.35));
+}
+
+.walkers-sprite {
+  position: absolute;
+  inset: 0;
+  background: url("/scenes/walk-sprite.webp") 0 0 / 400% 100% no-repeat;
+  animation: walk-cycle 1.1s steps(4, jump-none) infinite;
+}
+
+.walkers-shadow {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: -2.5%;
+  height: 7%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(70, 10, 25, 0.55) 0%, transparent 70%);
+}
+
+@keyframes walk-cycle {
+  from {
+    background-position-x: 0%;
+  }
+  to {
+    background-position-x: 100%;
+  }
+}
+
+@keyframes walkers-bob {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-1.1%);
+  }
+}
+
+/* ---------- Event scenes ---------- */
+
+.plate {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(108vw, 78vh);
+  height: 106vh;
+  overflow: hidden;
+  color: #fff6e6;
+  font-family: var(--font-serif), Georgia, serif;
+  text-align: center;
+  will-change: opacity;
+}
+
+@media (min-aspect-ratio: 3/4) {
+  .plate {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 10%, #000 90%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 10%, #000 90%, transparent 100%);
+  }
+}
+
+.plate-art {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 45%;
+  animation: scene-drift 14s ease-in-out infinite alternate;
+}
+
+.plate-art img {
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+
+.plate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--bg-2) 88%, transparent) 0%, color-mix(in srgb, var(--bg-2) 50%, transparent) 17%, transparent 34%),
+    linear-gradient(to top, color-mix(in srgb, var(--bg-2) 92%, transparent) 0%, color-mix(in srgb, var(--bg-2) 45%, transparent) 22%, transparent 40%);
+  pointer-events: none;
+}
+
+.plate .petals {
+  z-index: 1;
+}
+
+.plate-head {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  top: max(5.5vh, 30px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 20px;
+}
+
+.plate-head .card-urdu {
+  margin: 0;
+  color: var(--soft);
+  font-size: clamp(1.3rem, 3.2vh, 1.9rem);
+  line-height: 1.9;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+
+.plate-head .card-title {
+  margin: 0.08em 0 0;
+  font-size: clamp(3.4rem, 9.5vh, 5.4rem);
+  line-height: 1.05;
+  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.55));
+}
+
+.plate-note {
+  margin: 0.2em 0 0;
+  max-width: 19em;
+  font-style: italic;
+  font-size: clamp(1rem, 2.3vh, 1.25rem);
+  color: #fff3dc;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.75);
+}
+
+/* Frosted glass panel */
+.glass {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--bg-1) 55%, transparent) 0%, color-mix(in srgb, var(--bg-2) 72%, transparent) 100%);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  border: 1px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  border-radius: 24px;
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.plate-info {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: calc(3vh + 74px);
+  width: min(86%, 400px);
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+}
+
+.plate-date {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-right: 16px;
+  border-right: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.plate-weekday,
+.plate-month {
+  font-size: 0.72rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+
+.plate-date strong {
+  font-size: clamp(2.8rem, 7vh, 3.8rem);
+  font-weight: 600;
+  line-height: 1;
+  background: linear-gradient(100deg, #b8842a 0%, #f6d98a 30%, #fff6d8 50%, #e2b455 70%, #b8842a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.plate-details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  text-align: left;
+}
+
+.plate-details dt {
+  font-size: 0.66rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.plate-details dd {
+  margin: 1px 0 0;
+  font-size: 1.05rem;
+  line-height: 1.25;
+  color: #fff6e6;
+}
+
+/* ---------- Closing scene ---------- */
+
+.plate-final::after {
+  background: color-mix(in srgb, var(--bg-2) 62%, transparent);
+}
+
+.plate-closing {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  width: min(86%, 400px);
+  translate: -50% -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1.6vh, 14px);
+  padding: clamp(18px, 3vh, 28px) 20px;
+}
