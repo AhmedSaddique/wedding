@@ -1220,16 +1220,16 @@ html.invite-scroll::-webkit-scrollbar {
 }
 .backdrop.theme-cover,
 .backdrop.theme-final {
-  background-image: url("/scenes/stage.webp");
+  background-image: url("/scenes/stage-blur.webp");
 }
 .backdrop.theme-mehndi {
-  background-image: url("/scenes/mehndi.webp");
+  background-image: url("/scenes/mehndi-blur.webp");
 }
 .backdrop.theme-barat {
-  background-image: url("/scenes/barat.webp");
+  background-image: url("/scenes/barat-blur.webp");
 }
 .backdrop.theme-walima {
-  background-image: url("/scenes/walima.webp");
+  background-image: url("/scenes/walima-blur.webp");
 }
 
 /* ---------- Opening: stage + walking couple ---------- */
@@ -2301,4 +2301,13 @@ html.invite-scroll::-webkit-scrollbar {
   background:
     linear-gradient(to bottom, rgba(40, 14, 26, 0.82) 0%, rgba(40, 14, 26, 0.5) 20%, transparent 38%),
     linear-gradient(to top, rgba(40, 14, 26, 0.7) 0%, rgba(40, 14, 26, 0.25) 12%, transparent 22%);
+}
+
+/* Our own couple on the opening (used when there is no video) */
+.scene > .walkers {
+  z-index: 2;
+  left: 50%;
+  bottom: calc(var(--bleed) + 6%);
+  height: 40vh;
+  translate: -50% 0;
 }

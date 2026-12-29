@@ -93,7 +93,7 @@ function MusicToggle() {
         ref={audioRef}
         src="/music/theme.wav"
         loop
-        preload="auto"
+        preload="none"
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onError={() => setMissing(true)}
@@ -152,6 +152,24 @@ function Countdown({ to }: { to: Date }) {
   );
 }
 
+/**
+ * Our own walking couple, seen from behind. One drawing cut into four pieces (his two legs,
+ * his body, and her) that move on their own. Shown on the opening when there is no video.
+ */
+function Walkers() {
+  return (
+    <div className="walkers" aria-hidden="true">
+      <i className="walkers-shadow" />
+      <div className="walkers-sway">
+        <div className="walkers-part walkers-leg-l" />
+        <div className="walkers-part walkers-leg-r" />
+        <div className="walkers-part walkers-groom" />
+        <div className="walkers-part walkers-bride" />
+      </div>
+    </div>
+  );
+}
+
 /** A Google Calendar link for an all-day event on that date. */
 function calendarLink(event: WeddingEvent) {
   const start = parseDate(event.date);
@@ -178,7 +196,7 @@ function EventScene({ event, z, on }: { event: WeddingEvent; z: number; on: bool
       style={{ transform: `translate(-50%, -50%) translateZ(${z}px)` }}
     >
       <div className="plate-art">
-        <Image src={`/scenes/${event.key}.webp`} alt="" fill sizes="(max-aspect-ratio: 2/3) 110vw, 80vh" />
+        <Image src={`/scenes/${event.key}.webp`} alt="" fill unoptimized />
       </div>
       <Petals count={14} seed={event.title.length} />
       <header className="plate-head">
@@ -215,6 +233,7 @@ export default function Invitation() {
   const worldRef = useRef<HTMLDivElement>(null);
   const firstStopRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
+  const [videoMissing, setVideoMissing] = useState(false);
 
   const { events, closing } = wedding;
   // Stops: cover, one per event, closing card.
@@ -358,18 +377,25 @@ export default function Invitation() {
           {/* Opening scene: the couple walking toward the stage. Scrolling zooms into its doorway. */}
           <section className="scene theme-cover" data-z={0} data-kind="scene" style={centred(0)}>
             <div className="scene-zoom">
-              {/* The opening is a looping video of the couple walking; the still shows until it loads. */}
-              <video
-                className="scene-video"
-                src="/video/walk.mp4"
-                poster="/scenes/stage.webp"
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="auto"
-              />
+              {/* The opening is a looping video of the couple walking. Without the file,
+                  the stage picture and our own walking couple take its place. */}
+              {videoMissing ? (
+                <Image src="/scenes/stage.webp" alt="" fill priority unoptimized />
+              ) : (
+                <video
+                  className="scene-video"
+                  src="/video/walk.mp4"
+                  poster="/scenes/stage.webp"
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="auto"
+                  onError={() => setVideoMissing(true)}
+                />
+              )}
             </div>
+            {videoMissing && <Walkers />}
             <div className="scene-text">
               <p className="card-urdu bismillah" lang="ar" dir="rtl">
                 بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
@@ -395,7 +421,7 @@ export default function Invitation() {
           {/* Closing card */}
           <section className={`plate plate-final theme-final ${active === stops.length - 1 ? "is-on" : ""}`} data-z={lastZ} data-kind="plate" style={centred(lastZ)}>
             <div className="plate-art">
-              <Image src="/scenes/stage.webp" alt="" fill sizes="(max-aspect-ratio: 2/3) 110vw, 80vh" />
+              <Image src="/scenes/stage.webp" alt="" fill unoptimized />
             </div>
             <Petals count={14} seed={9} />
             <div className="plate-closing">
