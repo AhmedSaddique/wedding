@@ -116,112 +116,6 @@ function MusicToggle() {
   );
 }
 
-/** Life for the opening scene: fireworks in the sky, twinkling lights, a breathing glow and near petals. */
-function buildSceneFx() {
-    let seed = 71;
-    const rnd = () => {
-      seed = (seed * 16807) % 2147483647;
-      return seed / 2147483647;
-    };
-    const colours = ["#ffd98a", "#ff9db0", "#fff3d6", "#ffb347", "#f7c9ff"];
-    const bursts = [
-      [16, 25],
-      [84, 23],
-      [30, 33],
-      [70, 32],
-      [50, 21],
-      [8, 36],
-      [92, 35],
-    ].map(([x, y], i) => ({
-      id: i,
-      x,
-      y,
-      size: 16 + rnd() * 12,
-      delay: i * 0.83 + rnd() * 0.6,
-      duration: 3.4 + rnd() * 1.6,
-      colour: colours[i % colours.length],
-    }));
-    const lights = Array.from({ length: 34 }, (_, i) => ({
-      id: i,
-      x: 4 + rnd() * 92,
-      y: 34 + rnd() * 44,
-      size: 2 + rnd() * 4,
-      delay: rnd() * 4,
-      duration: 1.4 + rnd() * 2.4,
-    }));
-    const near = Array.from({ length: 7 }, (_, i) => ({
-      id: i,
-      x: rnd() * 100,
-      size: 16 + rnd() * 16,
-      delay: -rnd() * 9,
-      duration: 6 + rnd() * 4,
-      drift: (rnd() - 0.5) * 160,
-    }));
-    return { bursts, lights, near };
-}
-
-const SCENE_FX = buildSceneFx();
-
-function SceneFx() {
-  const fx = SCENE_FX;
-
-  return (
-    <div className="scene-fx" aria-hidden="true">
-      <div className="scene-glow" />
-      {fx.lights.map((l) => (
-        <span
-          key={l.id}
-          className="scene-light"
-          style={{
-            left: `${l.x.toFixed(1)}%`,
-            top: `${l.y.toFixed(1)}%`,
-            width: `${l.size.toFixed(1)}px`,
-            height: `${l.size.toFixed(1)}px`,
-            animationDelay: `${l.delay.toFixed(2)}s`,
-            animationDuration: `${l.duration.toFixed(2)}s`,
-          }}
-        />
-      ))}
-      {fx.bursts.map((b) => (
-        <span
-          key={b.id}
-          className="firework"
-          style={
-            {
-              left: `${b.x}%`,
-              top: `${b.y}%`,
-              color: b.colour,
-              "--r": `${b.size.toFixed(1)}vh`,
-              "--delay": `${b.delay.toFixed(2)}s`,
-              "--dur": `${b.duration.toFixed(2)}s`,
-            } as React.CSSProperties
-          }
-        >
-          {Array.from({ length: 14 }, (_, i) => (
-            <i key={i} style={{ rotate: `${(i * 360) / 14}deg` }} />
-          ))}
-        </span>
-      ))}
-      {fx.near.map((n) => (
-        <span
-          key={n.id}
-          className="near-petal"
-          style={
-            {
-              left: `${n.x.toFixed(1)}%`,
-              width: `${n.size.toFixed(0)}px`,
-              height: `${(n.size * 0.7).toFixed(0)}px`,
-              animationDelay: `${n.delay.toFixed(2)}s`,
-              animationDuration: `${n.duration.toFixed(2)}s`,
-              "--drift": `${n.drift.toFixed(0)}px`,
-            } as React.CSSProperties
-          }
-        />
-      ))}
-    </div>
-  );
-}
-
 function Countdown({ to }: { to: Date }) {
   const [now, setNow] = useState<number | null>(null);
 
@@ -254,24 +148,6 @@ function Countdown({ to }: { to: Date }) {
           <span>{label}</span>
         </div>
       ))}
-    </div>
-  );
-}
-
-/**
- * The walking couple, seen from behind. One drawing cut into four pieces (his two legs,
- * his body, and her) that move on their own, so every step is the same clean shape.
- */
-function Walkers() {
-  return (
-    <div className="walkers" aria-hidden="true">
-      <i className="walkers-shadow" />
-      <div className="walkers-sway">
-        <div className="walkers-part walkers-leg-l" />
-        <div className="walkers-part walkers-leg-r" />
-        <div className="walkers-part walkers-groom" />
-        <div className="walkers-part walkers-bride" />
-      </div>
     </div>
   );
 }
@@ -375,7 +251,6 @@ export default function Invitation() {
     const backdrops = Array.from(stage.querySelectorAll<HTMLElement>(".backdrop"));
     const hint = stage.querySelector<HTMLElement>(".scroll-hint");
     const bar = stage.querySelector<HTMLElement>(".journey-fill");
-    const walkers = stage.querySelector<HTMLElement>(".walkers");
 
     const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
     const ramp = (v: number, from: number, to: number) => clamp01((v - from) / (to - from));
@@ -432,12 +307,6 @@ export default function Invitation() {
         el.style.opacity = clamp01(1 - Math.abs(p - i)).toFixed(3);
       });
       if (bar) bar.style.transform = `scaleX(${(p / (stops.length - 1)).toFixed(4)})`;
-      // The couple shows on the opening and while you travel; they step aside once a scene is reached.
-      if (walkers) {
-        const away = Math.abs(p - Math.round(p));
-        const show = Math.max(1 - ramp(p, 0.25, 0.45), ramp(away, 0.08, 0.22));
-        walkers.style.opacity = show.toFixed(3);
-      }
       if (hint) hint.style.opacity = (1 - ramp(p, 0.02, 0.25)).toFixed(3);
 
       const nearest = Math.round(p);
@@ -489,10 +358,18 @@ export default function Invitation() {
           {/* Opening scene: the couple walking toward the stage. Scrolling zooms into its doorway. */}
           <section className="scene theme-cover" data-z={0} data-kind="scene" style={centred(0)}>
             <div className="scene-zoom">
-              <Image src="/scenes/stage.webp" alt="" fill priority sizes="(max-aspect-ratio: 2/3) 110vw, 80vh" />
+              {/* The opening is a looping video of the couple walking; the still shows until it loads. */}
+              <video
+                className="scene-video"
+                src="/video/walk.mp4"
+                poster="/scenes/stage.webp"
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+              />
             </div>
-            <SceneFx />
-            <Petals count={26} seed={3} />
             <div className="scene-text">
               <p className="card-urdu bismillah" lang="ar" dir="rtl">
                 بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
@@ -568,9 +445,6 @@ export default function Invitation() {
             </div>
           </section>
         </div>
-
-        {/* The couple stays with you: they walk whenever you move between scenes. */}
-        <Walkers />
 
         <div className="scroll-hint" aria-hidden="true">
           <span>Scroll to enter</span>

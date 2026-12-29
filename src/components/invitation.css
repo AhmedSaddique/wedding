@@ -2275,3 +2275,30 @@ html.invite-scroll::-webkit-scrollbar {
     width: min(78%, 460px);
   }
 }
+
+/* ---------- Opening video ---------- */
+
+.scene-zoom {
+  animation: none;
+}
+
+.scene-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+
+@media (min-aspect-ratio: 3/4) {
+  .scene-video {
+    object-position: 50% 62%;
+  }
+}
+
+.scene::after {
+  background:
+    linear-gradient(to bottom, rgba(40, 14, 26, 0.82) 0%, rgba(40, 14, 26, 0.5) 20%, transparent 38%),
+    linear-gradient(to top, rgba(40, 14, 26, 0.7) 0%, rgba(40, 14, 26, 0.25) 12%, transparent 22%);
+}
