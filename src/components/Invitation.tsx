@@ -66,7 +66,7 @@ function Petals({ count, seed }: { count: number; seed: number }) {
   );
 }
 
-/** Background music. Put your song at public/music/theme.wav; with no file the button hides itself. */
+/** Background music. Put your song at public/music/theme.mp3; with no file the button hides itself. */
 function MusicToggle() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
@@ -91,7 +91,7 @@ function MusicToggle() {
     <>
       <audio
         ref={audioRef}
-        src="/music/theme.wav"
+        src="/music/theme.mp3"
         loop
         preload="none"
         onPlay={() => setPlaying(true)}
