@@ -42,6 +42,3 @@ next-env.d.ts
 
 # reference videos from other sites (not part of the site)
 /references/
-
-# supplied opening video (large, and its rights belong to its maker)
-/public/video/
